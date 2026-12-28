@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check the Tape — sourced verdicts for video &amp; podcast claims</title>
+  <meta name="description" content="Paste a transcript or upload a recording. Check the Tape pulls up to five claims, searches the web with Pollinations, and shows each verdict with sources.">
+  <meta name="theme-color" content="#f3eddf">
+  <meta property="og:title" content="Check the Tape — sourced verdicts for video &amp; podcast claims">
+  <meta property="og:description" content="Paste a transcript or upload a recording. Extract up to five claims, search the web, and get sourced verdicts.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1a17'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23f3eddf' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23c53a2f'/%3E%3C/svg%3E">
+  <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.54/dist/connect.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to the fact-check desk</a>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Check the Tape home">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span class="brand-text">
+        <strong>Check the Tape</strong>
+        <small>receipts for what was said</small>
+      </span>
+    </a>
+    <div class="connect-cluster">
+      <span id="connectNote" class="connect-note">Connect to run a check.</span>
+      <polli-connect budget="2" expiry="1" models="text,audio" permissions="profile" label="Connect Pollinations"></polli-connect>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="rec-dot" aria-hidden="true"></span> Fact-check desk · video &amp; audio</p>
+        <h1>Pause the clip.<br><em>Check the claim.</em></h1>
+        <p class="lede">Paste a transcript or upload a recording. We pull out up to five checkable claims, search the web for evidence, and give each one a verdict — with the receipts attached.</p>
+        <ul class="hero-points">
+          <li>Transcript or audio/video upload</li>
+          <li>Live web evidence for every verdict</li>
+          <li>Billed to your own Pollinations balance</li>
+        </ul>
+      </div>
+
+      <aside class="legend-card" aria-label="Verdict key">
+        <div class="legend-head">
+          <span class="mono">VERDICT KEY</span>
+          <span class="legend-line" aria-hidden="true"></span>
+          <span class="mono">04</span>
+        </div>
+        <ul class="legend-list">
+          <li><span class="stamp supported">Supported</span><span>Sources agree with the claim.</span></li>
+          <li><span class="stamp contradicted">Contradicted</span><span>Evidence says the claim is false.</span></li>
+          <li><span class="stamp mixed">Mixed</span><span>Sources disagree or it is only partly right.</span></li>
+          <li><span class="stamp unverifiable">Unverifiable</span><span>Not enough usable evidence.</span></li>
+        </ul>
+        <p class="legend-foot">AI-assisted, evidence-first. Open the sources and judge for yourself.</p>
+      </aside>
+    </section>
+
+    <section id="workspace" class="workspace">
+      <section class="panel input-panel" aria-labelledby="inputTitle">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">01 / The recording</span>
+            <h2 id="inputTitle">Bring the tape</h2>
+          </div>
+          <div class="mode-switch" role="group" aria-label="Input type">
+            <button type="button" id="modeTranscript" class="mode-btn is-active" aria-pressed="true">Transcript</button>
+            <button type="button" id="modeAudio" class="mode-btn" aria-pressed="false">Audio / video</button>
+          </div>
+        </div>
+
+        <div id="transcriptPane" class="input-pane">
+          <label for="transcriptInput" class="field-label">Transcript <span>timestamps optional</span></label>
+          <textarea id="transcriptInput" maxlength="18000" rows="11" spellcheck="true" placeholder="Paste the part you want checked...&#10;&#10;Example:&#10;[00:14] The Great Wall of China is the only man-made structure visible from space with the naked eye.&#10;[00:31] Honey never spoils."></textarea>
+          <div class="field-meta">
+            <span id="charCount">0 / 18,000</span>
+            <button type="button" id="sampleBtn" class="text-btn">Use sample transcript</button>
+          </div>
+        </div>
+
+        <div id="audioPane" class="input-pane" hidden>
+          <input id="mediaInput" type="file" accept=".mp3,.mp4,.mpeg,.mpga,.m4a,.wav,.webm,audio/*,video/mp4,video/webm" hidden>
+          <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-controls="mediaInput">
+            <div class="drop-icon" aria-hidden="true">↑</div>
+            <p><strong>Drop audio or video here</strong></p>
+            <p class="drop-sub">or <span class="link-like">choose a file</span> · mp3, m4a, wav, mp4, webm · up to 25 MB</p>
+          </div>
+          <div id="fileCard" class="file-card" hidden>
+            <div class="file-icon" aria-hidden="true">▤</div>
+            <div class="file-info">
+              <strong id="fileName"></strong>
+              <span id="fileMeta"></span>
+            </div>
+            <button type="button" id="removeFileBtn" class="text-btn">Remove</button>
+          </div>
+          <p class="field-hint">Transcribed with <code>openai/whisper-large-v3</code> using your Pollinations balance. We keep the first 18,000 characters for checking.</p>
+        </div>
+
+        <div class="run-row">
+          <button type="button" id="checkBtn" class="primary-btn" disabled>Check the tape <span aria-hidden="true">→</span></button>
+          <p class="run-note">Up to 5 claims. Each claim runs one $0.007 web search plus free text-model calls on your balance.</p>
+        </div>
+      </section>
+
+      <section class="panel desk-panel" aria-labelledby="deskTitle">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">02 / The desk</span>
+            <h2 id="deskTitle">The verdict board</h2>
+          </div>
+          <span id="deskMeta" class="desk-meta">Waiting for a recording</span>
+        </div>
+
+        <div id="emptyState" class="desk-empty">
+          <div class="empty-graphic" aria-hidden="true"><span>▶</span></div>
+          <h3>Nothing on the tape yet.</h3>
+          <p>Add a transcript or a recording on the left. We’ll pull the factual claims, search for evidence, and pin a verdict and its sources here.</p>
+          <ol class="empty-steps">
+            <li><span>1</span><div><strong>Read</strong><small>Transcribe &amp; identify claims</small></div></li>
+            <li><span>2</span><div><strong>Search</strong><small>Run live web searches</small></div></li>
+            <li><span>3</span><div><strong>Rule</strong><small>Weigh evidence &amp; cite sources</small></div></li>
+          </ol>
+        </div>
+
+        <div id="notice" class="notice" hidden role="status"></div>
+
+        <div id="statusBox" class="status-box" hidden>
+          <div class="status-top">
+            <span class="spinner" aria-hidden="true"></span>
+            <div>
+              <strong id="statusTitle"></strong>
+              <p id="statusDetail"></p>
+            </div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progressTrack">
+            <span id="progressFill"></span>
+          </div>
+        </div>
+
+        <div id="resultsHead" class="results-head" hidden>
+          <div>
+            <span class="panel-kicker">Findings</span>
+            <p id="resultsSummary"></p>
+            <p id="resultsNote" class="results-note" hidden></p>
+          </div>
+          <div class="results-actions">
+            <button type="button" id="copyBtn" class="ghost-btn" disabled>Copy report</button>
+            <button type="button" id="clearBtn" class="ghost-btn">Clear</button>
+          </div>
+        </div>
+
+        <div id="results" class="results" aria-live="polite"></div>
+        <noscript><p class="noscript">Check the Tape needs JavaScript to call Pollinations and search for evidence.</p></noscript>
+      </section>
+    </section>
+
+    <section class="method" aria-label="How Check the Tape works">
+      <article>
+        <span class="mono">01</span>
+        <h3>Read the tape</h3>
+        <p>Upload audio or video for a timestamped transcript, or paste one you already have. The free text model picks up to five self-contained factual claims.</p>
+      </article>
+      <article>
+        <span class="mono">02</span>
+        <h3>Search the record</h3>
+        <p>Each claim gets a live Exa web search through Pollinations. Search results are treated as evidence — not vibes.</p>
+      </article>
+      <article>
+        <span class="mono">03</span>
+        <h3>Show the receipts</h3>
+        <p>The verdict uses only the retrieved evidence. Every supported, contradicted, or mixed call links back to the sources it leaned on.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built for the Pollinations community. Pollinations is the only backend; transcripts aren’t stored by this app.</p>
+    <p>
+      <a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener">Pollinations</a>
+      · <a href="https://github.com/mhmdrizki803-boop/check-the-tape" target="_blank" rel="noopener">Source</a>
+      · <span class="mono">Quest #23942</span>
+    </p>
+  </footer>
+
+  <script defer src="app.js"></script>
+</body>
+</html>
